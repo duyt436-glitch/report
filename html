@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POSTECH 연구성과 분석 대시보드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --navy:#0d1b3e;
+    --navy2:#1a2f5e;
+    --accent:#e85d26;
+    --accent2:#f4a261;
+    --gold:#c9a84c;
+    --light:#f7f4ef;
+    --white:#ffffff;
+    --gray1:#eae8e2;
+    --gray2:#b0aea6;
+    --gray3:#6b6a65;
+    --text:#1c1b18;
+    --card-bg:#ffffff;
+    --border:#dedad2;
+  }
+  body{
+    font-family:'Noto Sans KR',sans-serif;
+    background:var(--light);
+    color:var(--text);
+    min-height:100vh;
+  }
+  header{
+    background:var(--navy);
+    color:white;
+    padding:0;
+  }
+  .header-inner{
+    max-width:1200px;
+    margin:0 auto;
+    padding:40px 32px 36px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:24px;
+  }
+  .header-left{}
+  .header-logo{
+    font-family:'DM Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.15em;
+    color:rgba(255,255,255,0.45);
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  h1{
+    font-size:32px;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1.2;
+    margin-bottom:8px;
+  }
+  .header-sub{
+    font-size:13px;
+    color:rgba(255,255,255,0.55);
+    font-weight:300;
+  }
+  .header-badge{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .badge{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:6px;
+    padding:8px 16px;
+    text-align:center;
+  }
+  .badge-val{
+    font-size:22px;
+    font-weight:700;
+    color:var(--accent2);
+    font-family:'DM Mono',monospace;
+    display:block;
+  }
+  .badge-label{
+    font-size:10px;
+    color:rgba(255,255,255,0.5);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    display:block;
+    margin-top:2px;
+  }
+  nav{
+    background:var(--navy2);
+    border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .nav-inner{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 32px;
+    display:flex;
+    gap:0;
+  }
+  .nav-btn{
+    background:none;
+    border:none;
+    color:rgba(255,255,255,0.5);
+    font-family:'Noto Sans KR',sans-serif;
+    font-size:13px;
+    padding:14px 20px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all 0.2s;
+  }
+  .nav-btn:hover{color:rgba(255,255,255,0.8)}
+  .nav-btn.active{
+    color:white;
+    border-bottom-color:var(--accent);
+  }
+  main{
+    max-width:1200px;
+    margin:0 auto;
+    padding:36px 32px 64px;
+  }
+  .section{display:none}
+  .section.active{display:block}
+  .section-title{
+    font-size:18px;
+    font-weight:700;
+    color:var(--navy);
+    margin-bottom:24px;
+    padding-bottom:12px;
+    border-bottom:2px solid var(--navy);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .section-title .dot{
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--accent);
+    display:inline-block;
+  }
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-bottom:24px;
+  }
+  .grid-3{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:20px;
+    margin-bottom:24px;
+  }
+  .grid-4{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+    margin-bottom:24px;
+  }
+  .card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:24px;
+  }
+  .card-title{
+    font-size:12px;
+    font-weight:500;
+    color:var(--gray3);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:16px;
+  }
+  .stat-card{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px 22px;
+  }
+  .stat-label{
+    font-size:11px;
+    color:var(--gray3);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:8px;
+  }
+  .stat-val{
+    font-size:30px;
+    font-weight:700;
+    color:var(--navy);
+    font-family:'DM Mono',monospace;
+    line-height:1;
+    margin-bottom:4px;
+  }
+  .stat-year{
+    display:flex;
+    gap:12px;
+    margin-top:12px;
+    border-top:1px solid var(--gray1);
+    padding-top:10px;
+  }
+  .year-item{font-size:12px;color:var(--gray3)}
+  .year-item span{color:var(--navy);font-weight:500}
+  .chart-wrap{position:relative;width:100%;height:280px}
+  .chart-wrap-lg{position:relative;width:100%;height:340px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{
+    text-align:left;
+    padding:10px 14px;
+    font-size:11px;
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--gray3);
+    border-bottom:2px solid var(--border);
+    white-space:nowrap;
+  }
+  td{
+    padding:11px 14px;
+    border-bottom:1px solid var(--gray1);
+    color:var(--text);
+    vertical-align:top;
+  }
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafaf8}
+  .rank{
+    font-family:'DM Mono',monospace;
+    font-size:13px;
+    color:var(--gray3);
+    font-weight:500;
+  }
+  .rank-1,.rank-2,.rank-3{color:var(--accent);font-weight:700}
+  .tag{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:4px;
+    font-size:11px;
+    font-weight:500;
+    margin:2px 2px 2px 0;
+  }
+  .tag-navy{background:#e8ecf4;color:var(--navy2)}
+  .tag-orange{background:#fde8dd;color:#a03d12}
+  .tag-gold{background:#fef3d8;color:#8a6900}
+  .tag-green{background:#e2f0e6;color:#2d6b3a}
+  .progress-bar{
+    height:6px;
+    background:var(--gray1);
+    border-radius:3px;
+    overflow:hidden;
+    margin-top:6px;
+  }
+  .progress-fill{
+    height:100%;
+    border-radius:3px;
+    background:linear-gradient(90deg,var(--navy2),var(--accent));
+  }
+  .paper-title{
+    font-size:12px;
+    color:var(--navy);
+    font-weight:500;
+    line-height:1.4;
+    max-width:360px;
+  }
+  .cite-num{
+    font-family:'DM Mono',monospace;
+    font-size:14px;
+    font-weight:500;
+    color:var(--accent);
+  }
+  .fwci-num{
+    font-family:'DM Mono',monospace;
+    font-size:14px;
+    font-weight:500;
+    color:var(--navy2);
+  }
+  .journal-name{
+    font-size:11px;
+    color:var(--gray3);
+    margin-top:2px;
+  }
+  .highlight-row td{background:#fef8f5}
+  .legend-row{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+    font-size:12px;
+    color:var(--gray3);
+  }
+  .legend-item{display:flex;align-items:center;gap:6px}
+  .legend-dot{width:10px;height:10px;border-radius:2px}
+  .summary-box{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+    color:white;
+    border-radius:12px;
+    padding:24px 28px;
+    margin-bottom:24px;
+  }
+  .summary-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:16px;
+    margin-top:16px;
+  }
+  .summary-item{}
+  .summary-item .val{
+    font-size:24px;
+    font-weight:700;
+    font-family:'DM Mono',monospace;
+    color:var(--accent2);
+  }
+  .summary-item .lbl{
+    font-size:11px;
+    color:rgba(255,255,255,0.5);
+    margin-top:4px;
+  }
+  @media(max-width:900px){
+    .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+    .summary-grid{grid-template-columns:repeat(3,1fr)}
+    .header-inner{flex-direction:column;align-items:flex-start}
+    .header-badge{justify-content:flex-start}
+    main{padding:24px 16px 48px}
+    .nav-btn{padding:12px 14px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-logo">Pohang University of Science and Technology</div>
+      <h1>연구성과 분석 대시보드</h1>
+      <div class="header-sub">POSTECH Research Performance Analytics &nbsp;·&nbsp; Scopus 기반 분석 (2023–2025)</div>
+    </div>
+    <div class="header-badge">
+      <div class="badge">
+        <span class="badge-val">9,361</span>
+        <span class="badge-label">총 논문 수</span>
+      </div>
+      <div class="badge">
+        <span class="badge-val">136,734</span>
+        <span class="badge-label">총 피인용 수</span>
+      </div>
+      <div class="badge">
+        <span class="badge-val">1.82</span>
+        <span class="badge-label">평균 FWCI</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('overview')">기관 개요</button>
+    <button class="nav-btn" onclick="showSection('citation')">피인용 분석</button>
+    <button class="nav-btn" onclick="showSection('journal')">저널 품질</button>
+    <button class="nav-btn" onclick="showSection('subject')">주제 분야</button>
+    <button class="nav-btn" onclick="showSection('collab')">협력 기관</button>
+    <button class="nav-btn" onclick="showSection('papers')">TOP 논문</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===== SECTION 1: 기관 개요 ===== -->
+<section class="section active" id="sec-overview">
+  <div class="section-title"><span class="dot"></span>기관 개요 — Scholarly Output & 핵심 지표</div>
+
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-label">전체 논문 수</div>
+      <div class="stat-val">9,361</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>2,349</span></div>
+        <div class="year-item">2024 <span>2,328</span></div>
+        <div class="year-item">2025 <span>2,420</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">총 피인용 수</div>
+      <div class="stat-val">136,734</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>44,407</span></div>
+        <div class="year-item">2024 <span>27,136</span></div>
+        <div class="year-item">2025 <span>8,257</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">논문당 평균 피인용</div>
+      <div class="stat-val">14.61</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>18.9</span></div>
+        <div class="year-item">2024 <span>11.66</span></div>
+        <div class="year-item">2025 <span>3.41</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top 1% 논문 수</div>
+      <div class="stat-val">301</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>83</span></div>
+        <div class="year-item">2024 <span>73</span></div>
+        <div class="year-item">2025 <span>67</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">연도별 논문 수 추이</div>
+      <div class="chart-wrap">
+        <canvas id="outputChart" aria-label="연도별 논문 수" role="img">2023: 2349편, 2024: 2328편, 2025: 2420편</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Citation Percentile — 피인용 상위 논문 분포</div>
+      <div class="chart-wrap">
+        <canvas id="percentileChart" aria-label="피인용 백분위 논문 분포" role="img">Top1%: 301, Top5%: 1276, Top10%: 2267, Top25%: 4534</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Q1–Q4 CiteScore 분포 (전체)</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#0d1b3e"></div>Q1 최우수</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1a5276"></div>Q2</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e85d26"></div>Q3</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f4a261"></div>Q4</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="qDistChart" aria-label="Q1-Q4 CiteScore 분포" role="img">Q1: 6543, Q2: 1728, Q3: 717, Q4: 373</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">오픈 엑세스 현황</div>
+      <div class="legend-row">
+        <div class="legend-item"><div class="legend-dot" style="background:#0d1b3e"></div>Gold OA</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e85d26"></div>Hybrid OA</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f4a261"></div>Green OA</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#b0aea6"></div>Not OA</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="oaChart" aria-label="오픈 엑세스 현황" role="img">Gold OA: 2302, Hybrid OA: 1997, Green OA: 1022, Not OA: 4040</canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 2: 피인용 분석 ===== -->
+<section class="section" id="sec-citation">
+  <div class="section-title"><span class="dot"></span>피인용 분석 — Citations & FWCI</div>
+
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="stat-label">전체 평균 FWCI</div>
+      <div class="stat-val">1.82</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>1.80</span></div>
+        <div class="year-item">2024 <span>1.55</span></div>
+        <div class="year-item">2025 <span>0.86</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">H-index (추정)</div>
+      <div class="stat-val">157</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>-</span></div>
+        <div class="year-item">2024 <span>-</span></div>
+        <div class="year-item">2025 <span>-</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top 10% 논문 비율</div>
+      <div class="stat-val">24.2%</div>
+      <div class="stat-year">
+        <div class="year-item">2023 <span>26.1%</span></div>
+        <div class="year-item">2024 <span>25.1%</span></div>
+        <div class="year-item">2025 <span>21.5%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-title">연도별 피인용 수 및 논문당 평균 피인용</div>
+    <div class="chart-wrap-lg">
+      <canvas id="citationTrendChart" aria-label="연도별 피인용 추이" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Citation Percentile 연도별 비교</div>
+    <div class="chart-wrap-lg">
+      <canvas id="citPercentileBar" aria-label="Citation percentile 연도별 비교" role="img"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 3: 저널 품질 ===== -->
+<section class="section" id="sec-journal">
+  <div class="section-title"><span class="dot"></span>저널 품질 — CiteScore Percentile</div>
+
+  <div class="grid-3">
+    <div class="stat-card">
+      <div class="stat-label">CiteScore Top 1% 논문</div>
+      <div class="stat-val">1,669</div>
+      <div class="stat-year">
+        <div class="year-item">비율 <span>17.8%</span></div>
+        <div class="year-item">2023 <span>430</span></div>
+        <div class="year-item">2024 <span>438</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CiteScore Top 5% 논문</div>
+      <div class="stat-val">3,964</div>
+      <div class="stat-year">
+        <div class="year-item">비율 <span>42.3%</span></div>
+        <div class="year-item">2023 <span>993</span></div>
+        <div class="year-item">2024 <span>1,019</span></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CiteScore Top 10% 논문</div>
+      <div class="stat-val">5,559</div>
+      <div class="stat-year">
+        <div class="year-item">비율 <span>59.4%</span></div>
+        <div class="year-item">2023 <span>1,403</span></div>
+        <div class="year-item">2024 <span>1,401</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">CiteScore 백분위별 논문 수 비교 (전체)</div>
+      <div class="chart-wrap-lg">
+        <canvas id="csPercentChart" aria-label="CiteScore percentile 논문 수" role="img"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">CiteScore Top 1% 비율 연도별 추이 (%)</div>
+      <div class="chart-wrap-lg">
+        <canvas id="csRatioChart" aria-label="CiteScore Top 1% 연도별 비율" role="img"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 4: 주제 분야 ===== -->
+<section class="section" id="sec-subject">
+  <div class="section-title"><span class="dot"></span>주제 분야 분석 — ASJC Subject Area</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">상위 10개 주제 분야 논문 수</div>
+      <div style="position:relative;width:100%;height:360px">
+        <canvas id="subjectChart" aria-label="ASJC 주제 분야별 논문 수" role="img"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">주요 분야별 논문 현황</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Subject Area</th>
+              <th style="text-align:right">논문 수</th>
+              <th style="text-align:right">비율</th>
+            </tr>
+          </thead>
+          <tbody id="subjectTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 5: 협력 기관 ===== -->
+<section class="section" id="sec-collab">
+  <div class="section-title"><span class="dot"></span>협력 기관 분석 — TOP 20 국내외</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">국내 주요 협력 기관 TOP 20</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>기관명</th>
+              <th style="text-align:right">논문</th>
+              <th style="text-align:right">피인용</th>
+              <th style="text-align:right">FWCI</th>
+            </tr>
+          </thead>
+          <tbody id="domesticTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">국외 주요 협력 기관 TOP 20</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>기관명</th>
+              <th>국가</th>
+              <th style="text-align:right">논문</th>
+              <th style="text-align:right">FWCI</th>
+            </tr>
+          </thead>
+          <tbody id="intlTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SECTION 6: TOP 논문 ===== -->
+<section class="section" id="sec-papers">
+  <div class="section-title"><span class="dot"></span>TOP 논문 분석</div>
+
+  <div style="display:flex;gap:12px;margin-bottom:20px">
+    <button class="nav-btn active" id="btn-cit" style="color:var(--navy);border:1px solid var(--border);border-radius:6px;background:white;padding:8px 18px" onclick="switchPapers('citations')">인용수 기준 TOP 20</button>
+    <button class="nav-btn" id="btn-fwci" style="color:var(--gray3);border:1px solid var(--border);border-radius:6px;background:white;padding:8px 18px" onclick="switchPapers('fwci')">FWCI 기준 TOP 20</button>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>논문 제목</th>
+            <th>연도</th>
+            <th>저널</th>
+            <th style="text-align:right">인용수</th>
+            <th style="text-align:right">FWCI</th>
+            <th>CS %ile</th>
+          </tr>
+        </thead>
+        <tbody id="papersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const PAPERS_CITATIONS=[
+  {rank:1,title:"Minimal information for studies of extracellular vesicles (MISEV2023)",year:2024,journal:"Journal of Extracellular Vesicles",citations:2818,fwci:492.65,csPercentile:1},
+  {rank:2,title:"Controlled growth of perovskite layers with volatile alkylammonium chlorides",year:2023,journal:"Nature",citations:1772,fwci:124.62,csPercentile:1},
+  {rank:3,title:"Global mortality associated with 33 bacterial pathogens in 2019 (GBD 2019)",year:2022,journal:"The Lancet",citations:1572,fwci:184.06,csPercentile:1},
+  {rank:4,title:"Technology Roadmap for Flexible Sensors",year:2023,journal:"ACS Nano",citations:1118,fwci:31.31,csPercentile:1},
+  {rank:5,title:"The global burden of cancer attributable to risk factors, 2010–19 (GBD 2019)",year:2022,journal:"The Lancet",citations:809,fwci:99.33,csPercentile:1},
+  {rank:6,title:"Perovskite light-emitting diodes",year:2022,journal:"Nature Electronics",citations:692,fwci:15.65,csPercentile:1},
+  {rank:7,title:"High-entropy alloys with heterogeneous microstructure: Processing and mechanical properties",year:2022,journal:"Progress in Materials Science",citations:610,fwci:10.37,csPercentile:1},
+  {rank:8,title:"Scaling up GANs for Text-to-Image Synthesis",year:2023,journal:"CVPR",citations:458,fwci:41.56,csPercentile:1},
+  {rank:9,title:"Terahertz Communications: Challenges in the Next Decade",year:2022,journal:"IEEE Trans. Terahertz Sci. Tech.",citations:362,fwci:28.8,csPercentile:7},
+  {rank:10,title:"Twofold van Hove singularity and origin of charge order in CsV3Sb5",year:2022,journal:"Nature Physics",citations:334,fwci:22.56,csPercentile:2},
+  {rank:11,title:"Measuring the availability of human resources for health (GBD 2019)",year:2022,journal:"The Lancet",citations:321,fwci:38.68,csPercentile:1},
+  {rank:12,title:"Global burden of allergic disorders (GBD 2019)",year:2023,journal:"Allergy",citations:319,fwci:29.59,csPercentile:5},
+  {rank:13,title:"Roadmap for Optical Metasurfaces",year:2024,journal:"ACS Photonics",citations:311,fwci:16.62,csPercentile:8},
+  {rank:14,title:"Spatial Separation of Cocatalysts on Z-Scheme Organic/Inorganic Heterostructure",year:2023,journal:"Advanced Materials",citations:309,fwci:23.59,csPercentile:1},
+  {rank:15,title:"Autoregressive Image Generation using Residual Quantization",year:2022,journal:"CVPR",citations:308,fwci:18.76,csPercentile:1},
+  {rank:16,title:"The synergistic effect of Hf-O-Ru bonds and oxygen vacancies in Ru/HfO2",year:2022,journal:"Nature Communications",citations:297,fwci:15.27,csPercentile:3},
+  {rank:17,title:"Age of Flexible Electronics: Emerging Trends in Soft Multifunctional Sensors",year:2024,journal:"Advanced Materials",citations:295,fwci:10.31,csPercentile:1},
+  {rank:18,title:"Advances in Biodegradable Electronic Skin",year:2023,journal:"Advanced Materials",citations:294,fwci:6.81,csPercentile:1},
+  {rank:19,title:"Hyperbolic metamaterials: fusing artificial structures to natural 2D materials",year:2022,journal:"eLight",citations:284,fwci:6.37,csPercentile:0},
+  {rank:20,title:"Rational molecular and device design enables organic solar cells approaching 20% efficiency",year:2024,journal:"Nature Communications",citations:275,fwci:31.81,csPercentile:3},
+];
+const PAPERS_FWCI=[
+  {rank:1,title:"Minimal information for studies of extracellular vesicles (MISEV2023)",year:2024,journal:"Journal of Extracellular Vesicles",citations:2818,fwci:492.65,csPercentile:1},
+  {rank:2,title:"Global mortality associated with 33 bacterial pathogens in 2019 (GBD 2019)",year:2022,journal:"The Lancet",citations:1572,fwci:184.06,csPercentile:1},
+  {rank:3,title:"Controlled growth of perovskite layers with volatile alkylammonium chlorides",year:2023,journal:"Nature",citations:1772,fwci:124.62,csPercentile:1},
+  {rank:4,title:"The global burden of cancer attributable to risk factors, 2010–19",year:2022,journal:"The Lancet",citations:809,fwci:99.33,csPercentile:1},
+  {rank:5,title:"Recent advances in deep learning for fault diagnosis of rotating machinery",year:2023,journal:"Artificial Intelligence Review",citations:241,fwci:45.24,csPercentile:1},
+  {rank:6,title:"Linearly programmable 2D halide perovskite memristor arrays for neuromorphic computing",year:2025,journal:"Nature Nanotechnology",citations:106,fwci:43.83,csPercentile:1},
+  {rank:7,title:"Intent-Based Network Configuration Using Large Language Models",year:2025,journal:"Int'l Journal of Network Management",citations:11,fwci:41.77,csPercentile:32},
+  {rank:8,title:"Scaling up GANs for Text-to-Image Synthesis",year:2023,journal:"CVPR",citations:458,fwci:41.56,csPercentile:1},
+  {rank:9,title:"Measuring the availability of human resources for health (GBD 2019)",year:2022,journal:"The Lancet",citations:321,fwci:38.68,csPercentile:1},
+  {rank:10,title:"Broken Kramers Degeneracy in Altermagnetic MnTe",year:2024,journal:"Physical Review Letters",citations:274,fwci:36.78,csPercentile:6},
+  {rank:11,title:"Fabrication of red-emitting perovskite LEDs by stabilizing their octahedral structure",year:2024,journal:"Nature",citations:269,fwci:32.98,csPercentile:1},
+  {rank:12,title:"Clinical translation of photoacoustic imaging",year:2025,journal:"Nature Reviews Bioengineering",citations:149,fwci:32.77,csPercentile:3},
+  {rank:13,title:"Rational molecular and device design enables organic solar cells approaching 20%",year:2024,journal:"Nature Communications",citations:275,fwci:31.81,csPercentile:3},
+  {rank:14,title:"Technology Roadmap for Flexible Sensors",year:2023,journal:"ACS Nano",citations:1118,fwci:31.31,csPercentile:1},
+  {rank:15,title:"NeuPIMs: NPU-PIM Heterogeneous Acceleration for Batched LLM Inferencing",year:2024,journal:"ASPLOS",citations:83,fwci:30.12,csPercentile:6},
+  {rank:16,title:"Global burden of allergic disorders (GBD 2019)",year:2023,journal:"Allergy",citations:319,fwci:29.59,csPercentile:5},
+  {rank:17,title:"Terahertz Communications: Challenges in the Next Decade",year:2022,journal:"IEEE Trans. Terahertz Sci. Tech.",citations:362,fwci:28.8,csPercentile:7},
+  {rank:18,title:"OWQ: Outlier-Aware Weight Quantization for Efficient Fine-Tuning of LLMs",year:2024,journal:"AAAI",citations:65,fwci:24.37,csPercentile:66},
+  {rank:19,title:"Effectiveness of strain and dopants on breaking the activity-stability trade-off of RuO2",year:2025,journal:"Nature Communications",citations:72,fwci:24.24,csPercentile:3},
+  {rank:20,title:"Assessing performance of the Healthcare Access and Quality Index (GBD 2019)",year:2022,journal:"The Lancet Global Health",citations:204,fwci:24.21,csPercentile:1},
+];
+
+const DOMESTIC=[
+  {rank:1,name:"Seoul National University",papers:870,citations:18340,fwci:1.68},
+  {rank:2,name:"Korea Advanced Institute of Science and Technology",papers:633,citations:10428,fwci:1.75},
+  {rank:3,name:"Sungkyunkwan University",papers:530,citations:8023,fwci:1.69},
+  {rank:4,name:"Yonsei University",papers:521,citations:10234,fwci:1.89},
+  {rank:5,name:"Korea University",papers:464,citations:7413,fwci:1.62},
+  {rank:6,name:"Ulsan National Institute of Science and Technology",papers:457,citations:9102,fwci:2.01},
+  {rank:7,name:"Korea Research Institute of Chemical Technology",papers:408,citations:8521,fwci:2.15},
+  {rank:8,name:"Institute for Basic Science",papers:382,citations:12409,fwci:3.12},
+  {rank:9,name:"Incheon National University",papers:290,citations:4231,fwci:1.52},
+  {rank:10,name:"Ewha Womans University",papers:264,citations:3832,fwci:1.45},
+  {rank:11,name:"Pusan National University",papers:259,citations:3019,fwci:1.41},
+  {rank:12,name:"Ajou University",papers:252,citations:2904,fwci:1.48},
+  {rank:13,name:"Konkuk University",papers:248,citations:2781,fwci:1.43},
+  {rank:14,name:"Korea Basic Science Institute",papers:243,citations:5912,fwci:1.82},
+  {rank:15,name:"Hanyang University",papers:236,citations:4292,fwci:1.54},
+  {rank:16,name:"Kyungpook National University",papers:202,citations:2197,fwci:1.39},
+  {rank:17,name:"University of Science and Technology UST",papers:197,citations:4217,fwci:1.84},
+  {rank:18,name:"Gwangju Institute of Science and Technology",papers:174,citations:3267,fwci:1.54},
+  {rank:19,name:"Korea Institute of Materials Science",papers:161,citations:2392,fwci:1.82},
+  {rank:20,name:"Chungnam National University",papers:156,citations:2336,fwci:1.50},
+];
+
+const INTL=[
+  {rank:1,name:"Tohoku University",country:"Japan",papers:256,fwci:1.86},
+  {rank:2,name:"US Department of Energy",country:"United States",papers:228,fwci:1.78},
+  {rank:3,name:"Chinese Academy of Sciences",country:"China",papers:109,fwci:2.91},
+  {rank:4,name:"CNRS",country:"France",papers:90,fwci:1.52},
+  {rank:5,name:"Stanford University",country:"United States",papers:86,fwci:2.70},
+  {rank:6,name:"Harvard University",country:"United States",papers:83,fwci:13.32},
+  {rank:7,name:"Univ. of Illinois Urbana-Champaign",country:"United States",papers:69,fwci:1.68},
+  {rank:8,name:"Northwestern University",country:"United States",papers:61,fwci:13.97},
+  {rank:9,name:"Lawrence Berkeley National Lab",country:"United States",papers:59,fwci:2.62},
+  {rank:10,name:"MIT",country:"United States",papers:57,fwci:4.67},
+  {rank:11,name:"Rutgers University",country:"United States",papers:53,fwci:2.25},
+  {rank:12,name:"Harbin Institute of Technology",country:"China",papers:52,fwci:2.78},
+  {rank:13,name:"UESTC China",country:"China",papers:52,fwci:4.64},
+  {rank:14,name:"Univ. of Wisconsin-Madison",country:"United States",papers:50,fwci:10.91},
+  {rank:15,name:"Purdue University",country:"United States",papers:49,fwci:3.29},
+  {rank:16,name:"City University of Hong Kong",country:"Hong Kong",papers:47,fwci:4.26},
+  {rank:17,name:"The University of Tokyo",country:"Japan",papers:46,fwci:2.61},
+  {rank:18,name:"Georgia Institute of Technology",country:"United States",papers:45,fwci:3.97},
+  {rank:19,name:"NIMS Tsukuba",country:"Japan",papers:44,fwci:1.16},
+  {rank:20,name:"Macquarie University",country:"Australia",papers:43,fwci:2.12},
+];
+
+const SUBJECTS=[
+  {name:"General Materials Science",papers:1924,pct:"20.6%"},
+  {name:"General Chemistry",papers:1342,pct:"14.3%"},
+  {name:"Electrical and Electronic Engineering",papers:1251,pct:"13.4%"},
+  {name:"Condensed Matter Physics",papers:1131,pct:"12.1%"},
+  {name:"Electronic, Optical and Magnetic Materials",papers:902,pct:"9.6%"},
+  {name:"Mechanical Engineering",papers:864,pct:"9.2%"},
+  {name:"Mechanics of Materials",papers:827,pct:"8.8%"},
+  {name:"General Physics and Astronomy",papers:734,pct:"7.8%"},
+  {name:"Materials Chemistry",papers:648,pct:"6.9%"},
+  {name:"Computer Science Applications",papers:602,pct:"6.4%"},
+  {name:"General Chemical Engineering",papers:523,pct:"5.6%"},
+  {name:"Renewable Energy, Sustainability",papers:492,pct:"5.3%"},
+  {name:"General Engineering",papers:491,pct:"5.2%"},
+  {name:"Metals and Alloys",papers:482,pct:"5.1%"},
+  {name:"Instrumentation",papers:434,pct:"4.6%"},
+];
+
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function renderPapersTable(data){
+  const tbody=document.getElementById('papersTableBody');
+  tbody.innerHTML=data.map(p=>`
+    <tr>
+      <td class="rank rank-${p.rank}">${p.rank}</td>
+      <td><div class="paper-title">${p.title}</div></td>
+      <td><span class="tag tag-navy">${p.year}</span></td>
+      <td><div class="journal-name">${p.journal}</div></td>
+      <td style="text-align:right"><span class="cite-num">${p.citations.toLocaleString()}</span></td>
+      <td style="text-align:right"><span class="fwci-num">${p.fwci.toFixed(2)}</span></td>
+      <td><span class="tag ${p.csPercentile<=1?'tag-orange':p.csPercentile<=5?'tag-gold':'tag-green'}">Top ${p.csPercentile}%</span></td>
+    </tr>
+  `).join('');
+}
+
+function switchPapers(type){
+  if(type==='citations'){
+    renderPapersTable(PAPERS_CITATIONS);
+    document.getElementById('btn-cit').style.color='var(--navy)';
+    document.getElementById('btn-fwci').style.color='var(--gray3)';
+  } else {
+    renderPapersTable(PAPERS_FWCI);
+    document.getElementById('btn-fwci').style.color='var(--navy)';
+    document.getElementById('btn-cit').style.color='var(--gray3)';
+  }
+}
+
+function renderDomesticTable(){
+  document.getElementById('domesticTableBody').innerHTML=DOMESTIC.map(d=>`
+    <tr>
+      <td class="rank rank-${d.rank}">${d.rank}</td>
+      <td style="font-size:12px">${d.name}</td>
+      <td style="text-align:right;font-family:'DM Mono',monospace;font-size:13px">${d.papers}</td>
+      <td style="text-align:right;font-size:12px;color:var(--gray3)">${d.citations.toLocaleString()}</td>
+      <td style="text-align:right"><span class="fwci-num" style="font-size:13px">${d.fwci.toFixed(2)}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderIntlTable(){
+  document.getElementById('intlTableBody').innerHTML=INTL.map(d=>`
+    <tr>
+      <td class="rank rank-${d.rank}">${d.rank}</td>
+      <td style="font-size:12px">${d.name}</td>
+      <td style="font-size:11px;color:var(--gray3)">${d.country}</td>
+      <td style="text-align:right;font-family:'DM Mono',monospace;font-size:13px">${d.papers}</td>
+      <td style="text-align:right"><span class="fwci-num" style="font-size:13px">${d.fwci.toFixed(2)}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderSubjectTable(){
+  document.getElementById('subjectTableBody').innerHTML=SUBJECTS.slice(0,12).map((s,i)=>`
+    <tr>
+      <td class="rank">${i+1}</td>
+      <td style="font-size:12px">${s.name}</td>
+      <td style="text-align:right;font-family:'DM Mono',monospace;font-size:13px">${s.papers.toLocaleString()}</td>
+      <td>
+        <div style="font-size:12px;color:var(--gray3);margin-bottom:4px">${s.pct}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${s.papers/1924*100}%"></div></div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.addEventListener('load',function(){
+  renderPapersTable(PAPERS_CITATIONS);
+  renderDomesticTable();
+  renderIntlTable();
+  renderSubjectTable();
+
+  new Chart(document.getElementById('outputChart'),{
+    type:'bar',
+    data:{
+      labels:['2023','2024','2025'],
+      datasets:[{
+        label:'논문 수',
+        data:[2349,2328,2420],
+        backgroundColor:['#0d1b3e','#1a2f5e','#e85d26'],
+        borderRadius:6,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,min:2200,ticks:{color:'#888'}}}}
+  });
+
+  new Chart(document.getElementById('percentileChart'),{
+    type:'bar',
+    data:{
+      labels:['Top 1%','Top 5%','Top 10%','Top 25%'],
+      datasets:[
+        {label:'2023',data:[83,352,614,1216],backgroundColor:'#0d1b3e',borderRadius:4},
+        {label:'2024',data:[73,320,585,1101],backgroundColor:'#1a5276',borderRadius:4},
+        {label:'2025',data:[67,285,520,1120],backgroundColor:'#e85d26',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,padding:12,font:{size:11}}}},scales:{y:{beginAtZero:true,ticks:{color:'#888'}},x:{ticks:{color:'#888'}}}}
+  });
+
+  new Chart(document.getElementById('qDistChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Q1','Q2','Q3','Q4'],
+      datasets:[{data:[6543,1728,717,373],backgroundColor:['#0d1b3e','#1a5276','#e85d26','#f4a261'],borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+  });
+
+  new Chart(document.getElementById('oaChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Gold OA','Hybrid OA','Green OA','Not OA'],
+      datasets:[{data:[2302,1997,1022,4040],backgroundColor:['#0d1b3e','#e85d26','#f4a261','#b0aea6'],borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+  });
+
+  new Chart(document.getElementById('citationTrendChart'),{
+    type:'bar',
+    data:{
+      labels:['2023','2024','2025'],
+      datasets:[
+        {type:'bar',label:'총 피인용 수',data:[44407,27136,8257],backgroundColor:'rgba(13,27,62,0.2)',borderColor:'#0d1b3e',borderWidth:1.5,yAxisID:'y',borderRadius:4},
+        {type:'line',label:'논문당 평균 피인용',data:[18.9,11.66,3.41],borderColor:'#e85d26',backgroundColor:'rgba(232,93,38,0.1)',yAxisID:'y2',tension:0.4,pointRadius:5,pointBackgroundColor:'#e85d26'},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:12}}}},
+      scales:{
+        y:{type:'linear',position:'left',ticks:{color:'#888'}},
+        y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:'#e85d26'}},
+      }
+    }
+  });
+
+  new Chart(document.getElementById('citPercentileBar'),{
+    type:'bar',
+    data:{
+      labels:['Top 1%','Top 5%','Top 10%','Top 25%'],
+      datasets:[
+        {label:'전체',data:[301,1276,2267,4534],backgroundColor:'#0d1b3e',borderRadius:4},
+        {label:'2023',data:[83,352,614,1216],backgroundColor:'#e85d26',borderRadius:4},
+        {label:'2024',data:[73,320,585,1101],backgroundColor:'#f4a261',borderRadius:4},
+        {label:'2025',data:[67,285,520,1120],backgroundColor:'#b0aea6',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11}}}},scales:{y:{beginAtZero:true,ticks:{color:'#888'}}}}
+  });
+
+  new Chart(document.getElementById('csPercentChart'),{
+    type:'bar',
+    data:{
+      labels:['Top 1%','Top 5%','Top 10%'],
+      datasets:[{
+        label:'논문 수',
+        data:[1669,3964,5559],
+        backgroundColor:['#0d1b3e','#1a5276','#e85d26'],
+        borderRadius:8,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{color:'#888'}}}}
+  });
+
+  new Chart(document.getElementById('csRatioChart'),{
+    type:'line',
+    data:{
+      labels:['전체','2023','2024','2025'],
+      datasets:[
+        {label:'Top 1%',data:[17.8,18.3,18.8,15.9],borderColor:'#0d1b3e',backgroundColor:'rgba(13,27,62,0.08)',tension:0.4,pointRadius:5,pointBackgroundColor:'#0d1b3e'},
+        {label:'Top 5%',data:[42.3,42.3,43.8,41.7],borderColor:'#e85d26',backgroundColor:'rgba(232,93,38,0.06)',tension:0.4,pointRadius:5,pointBackgroundColor:'#e85d26'},
+        {label:'Top 10%',data:[59.4,59.7,60.2,59.3],borderColor:'#f4a261',backgroundColor:'rgba(244,162,97,0.06)',tension:0.4,pointRadius:5,pointBackgroundColor:'#f4a261'},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11}}}},scales:{y:{min:10,max:70,ticks:{color:'#888',callback:v=>v+'%'}},x:{ticks:{color:'#888'}}}}
+  });
+
+  new Chart(document.getElementById('subjectChart'),{
+    type:'bar',
+    data:{
+      labels:SUBJECTS.slice(0,10).map(s=>s.name.length>22?s.name.slice(0,22)+'…':s.name),
+      datasets:[{
+        data:SUBJECTS.slice(0,10).map(s=>s.papers),
+        backgroundColor:'#0d1b3e',
+        borderRadius:4,
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{beginAtZero:true,ticks:{color:'#888'}},y:{ticks:{color:'#555',font:{size:11}}}}
+    }
+  });
+});
+</script>
+</body>
+</html>
